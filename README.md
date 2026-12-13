@@ -1,2 +1,3 @@
-# buct-bohrium-literature-skills
-BUCT x Bohrium Paper2Task skill packages (round4)
+# BUCT x Bohrium Paper2Task Skills
+
+Round4 best packages, one directory per challenge.
