@@ -1,2 +1,0 @@
-https://github.com/flux-chem/buct-bohrium-literature-skills/tree/main/round4/c0e1e220_v2
-SKILL.md
