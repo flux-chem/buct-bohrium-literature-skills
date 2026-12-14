@@ -1,0 +1,41 @@
+===== skill_a.log =====
+CMD: C:\Users\38596\AppData\Local\Programs\Python\Python313\python.exe C:\Users\38596\Documents\deepseek-harness\default-workspace\buct\round4\cfz_ppt_710fbc72\scripts\sk_entry.py --input C:\Users\38596\Documents\deepseek-harness\default-workspace\buct\round4\cfz_ppt_710fbc72\examples\demo-case --work C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\skill\a\work --out C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\skill\a\out
+EXIT: 0  ELAPSED: 0.55s
+--- stdout ---
+
+--- stderr ---
+
+
+===== skill_b.log =====
+CMD: C:\Users\38596\AppData\Local\Programs\Python\Python313\python.exe C:\Users\38596\Documents\deepseek-harness\default-workspace\buct\round4\cfz_ppt_710fbc72\scripts\sk_entry.py --input C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\cases\b --work C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\skill\b\work --out C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\skill\b\out
+EXIT: 0  ELAPSED: 0.44s
+--- stdout ---
+
+--- stderr ---
+
+
+===== skill_c.log =====
+CMD: C:\Users\38596\AppData\Local\Programs\Python\Python313\python.exe C:\Users\38596\Documents\deepseek-harness\default-workspace\buct\round4\cfz_ppt_710fbc72\scripts\sk_entry.py --input C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\cases\c --work C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\skill\c\work --out C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\skill\c\out
+EXIT: 0  ELAPSED: 0.29s
+--- stdout ---
+
+--- stderr ---
+
+
+===== baseline_a.log =====
+CMD: C:\Users\38596\AppData\Local\Programs\Python\Python313\python.exe C:\Users\38596\Documents\deepseek-harness\default-workspace\buct\round4\cfz_ppt_710fbc72\tests\baseline_deck.py --input C:\Users\38596\Documents\deepseek-harness\default-workspace\buct\round4\cfz_ppt_710fbc72\examples\demo-case --out C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\baseline\a
+EXIT: 0  ELAPSED: 0.31s
+--- stdout ---
+baseline -> C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\baseline\a\baseline.pptx
+
+--- stderr ---
+
+
+===== baseline_b.log =====
+CMD: C:\Users\38596\AppData\Local\Programs\Python\Python313\python.exe C:\Users\38596\Documents\deepseek-harness\default-workspace\buct\round4\cfz_ppt_710fbc72\tests\baseline_deck.py --input C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\cases\b --out C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\baseline\b
+EXIT: 0  ELAPSED: 0.29s
+--- stdout ---
+baseline -> C:\Users\38596\AppData\Local\Temp\cfz710_evidence_build\baseline\b\baseline.pptx
+
+--- stderr ---
+

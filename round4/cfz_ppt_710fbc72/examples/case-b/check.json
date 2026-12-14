@@ -1,0 +1,173 @@
+{
+ "pptx": {
+  "slides": 3,
+  "shape_out_of_bounds": 0,
+  "fonts": [
+   "Arial"
+  ],
+  "sizes": [
+   11,
+   12,
+   20,
+   32
+  ],
+  "notes_pages": 3,
+  "per_page": [
+   {
+    "page": 1,
+    "shapes": 3,
+    "notes_chars": 42,
+    "oob": 0,
+    "text_chars": 159,
+    "fonts": [
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial"
+    ],
+    "sizes": [
+     11,
+     12,
+     20,
+     32
+    ],
+    "images": 0,
+    "area_ratio": 0.715,
+    "margin_min_pt": 28.2
+   },
+   {
+    "page": 2,
+    "shapes": 4,
+    "notes_chars": 179,
+    "oob": 0,
+    "text_chars": 596,
+    "fonts": [
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial"
+    ],
+    "sizes": [
+     11,
+     12,
+     20,
+     32
+    ],
+    "images": 0,
+    "area_ratio": 0.676,
+    "margin_min_pt": 28.2
+   },
+   {
+    "page": 3,
+    "shapes": 3,
+    "notes_chars": 76,
+    "oob": 0,
+    "text_chars": 274,
+    "fonts": [
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial",
+     "Arial"
+    ],
+    "sizes": [
+     11,
+     12,
+     20,
+     32
+    ],
+    "images": 0,
+    "area_ratio": 0.715,
+    "margin_min_pt": 28.2
+   }
+  ]
+ },
+ "pdf": {
+  "pdf": "deck.pdf",
+  "pages": 3,
+  "fonts": [
+   "CWLLTB+Arial-BoldMT",
+   "VMBCQV+ArialMT",
+   "YMVEVT+MicrosoftYaHei",
+   "YWSWBG+MicrosoftYaHei-Bold"
+  ],
+  "per_page": [
+   {
+    "page": 1,
+    "blocks": 3,
+    "chars": 159,
+    "overflow_blocks": 0,
+    "overflow_max_pt": 0,
+    "overlaps": 0,
+    "sizes": [
+     11.1,
+     12.0,
+     20.1,
+     32.0
+    ],
+    "margins": {
+     "left": 61.2,
+     "top": 47.4,
+     "right": 98.0,
+     "bottom": 42.1
+    }
+   },
+   {
+    "page": 2,
+    "blocks": 4,
+    "chars": 600,
+    "overflow_blocks": 0,
+    "overflow_max_pt": 0,
+    "overlaps": 0,
+    "sizes": [
+     11.1,
+     12.0,
+     20.1,
+     32.0
+    ],
+    "margins": {
+     "left": 61.2,
+     "top": 48.1,
+     "right": 98.0,
+     "bottom": 42.1
+    }
+   },
+   {
+    "page": 3,
+    "blocks": 3,
+    "chars": 276,
+    "overflow_blocks": 0,
+    "overflow_max_pt": 0,
+    "overlaps": 0,
+    "sizes": [
+     11.1,
+     12.0,
+     20.1,
+     32.0
+    ],
+    "margins": {
+     "left": 61.2,
+     "top": 48.1,
+     "right": 66.0,
+     "bottom": 42.1
+    }
+   }
+  ]
+ },
+ "result": {
+  "present": true,
+  "status": "answered",
+  "contract_missing": [],
+  "evidence_pages": 3,
+  "uncertainties": 3
+ }
+}

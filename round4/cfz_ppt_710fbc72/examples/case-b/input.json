@@ -1,0 +1,30 @@
+{
+ "expanded_from": "input.json",
+ "case": {
+  "case_id": "demo-case-0002",
+  "topic_id": "ppt-710fbc72",
+  "topic_title": "学术 PPT 模板与格式适配",
+  "difficulty": 2,
+  "domain": "slides",
+  "task_instruction": "演示用例：读取同目录材料，形成带逐页证据的汇报；材料无法支撑的结论写入 uncertainty。",
+  "output_contract": {
+   "slide_outline": "",
+   "page_evidence_map": "",
+   "render_and_version_log": "",
+   "case_id": "",
+   "compliance_checks": "",
+   "content_map": "",
+   "editable_source": "",
+   "exceptions": "",
+   "export_artifact": "",
+   "status": ""
+  },
+  "evaluation": {
+   "mode": "demo"
+  }
+ },
+ "task": "# Demo task\n\nRead the material in the same directory and produce a structured result with per-page evidence.\n",
+ "materials": {
+  "material.md": "# Cycling stability of a LiFePO4 half-cell\n\nThe LiFePO4 electrode delivered an initial discharge capacity of 158 mAh/g at 0.2 A/g.\nAfter 200 cycles at 1 A/g the electrode retained 92 % of its initial capacity.\nThe coulombic efficiency stayed above 99.4 % for all 200 cycles.\n\nFigure 2 presents the cycling stability and the coulombic efficiency.\nTable 1 lists the three electrolyte formulations (E1, E2, E3) and their additive ratios.\nE2 increased the capacity retention from 84 % (E1) to 92 % but the initial capacity dropped by 3.8 %.\n\nThe measurements were repeated three times; the standard deviation of the retention was 1.6 percentage points.\nPost-mortem SEM showed no visible lithium plating on the E2 electrode, while E1 showed isolated dendrites.\n"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "expanded_from": "input.json",
+ "case": {
+  "case_id": "demo-case-0003",
+  "topic_id": "ppt-710fbc72",
+  "topic_title": "学术 PPT 模板与格式适配",
+  "difficulty": 1,
+  "domain": "slides",
+  "task_instruction": "演示失败用例：本目录缺少材料文件，Skill 必须如实报告输入缺失而不是编造内容。",
+  "output_contract": {
+   "slide_outline": "",
+   "page_evidence_map": "",
+   "render_and_version_log": "",
+   "status": ""
+  },
+  "evaluation": {
+   "mode": "demo"
+  }
+ },
+ "task": "# Demo task\n\nProduce a structured result. The material file is missing on purpose.\n",
+ "materials": {}
+}

@@ -1,0 +1,811 @@
+{
+  "answers": [],
+  "case_id": "demo-case-0003",
+  "change_log": [
+    {
+      "action": "read_material_and_extract",
+      "change_id": "C001",
+      "claims_extracted": 0,
+      "detail": "opened 0 material file(s), split them into 0 paragraph(s), extracted 0 evidence-anchored statement(s)",
+      "files": [],
+      "paragraphs_read": 0,
+      "semantic_mapping": "contract key names were classified by scripts/topic.py KEY_SEMANTICS and each key was filled with the matching evidence-anchored content"
+    },
+    {
+      "action": "generate_editable_slide_deck",
+      "change_id": "A001",
+      "detail": "organised the material into 1 page(s) and wrote a real .pptx, one vector source and one rendered preview per page, plus speaker notes kept separate from slide text",
+      "files": [
+        "deck.pptx",
+        "slides/slide-01.svg",
+        "slides/slide-01.png",
+        "speaker-notes.md",
+        "slide-evidence-map.json",
+        "slide-export-checks.json"
+      ],
+      "rejected_entries": 0
+    },
+    {
+      "action": "assemble_result",
+      "at": "2026-12-14T07:48:26Z",
+      "detail": "status=insufficient_evidence; contract_keys=4; mapped=4; aliased=0; unmapped=0"
+    }
+  ],
+  "changelog": [
+    "deckkit: template probe -> slide size / theme fonts / theme colours inherited",
+    "deckkit: per-page template rule map and font/colour/layout mapping recorded",
+    "deckkit: layout log (18->10 pt ladder), consistency, pptx structure verify"
+  ],
+  "claims": [],
+  "compliance_checks": {
+    "checks": [
+      {
+        "evidence": {
+          "bullets_per_page": [
+            1
+          ],
+          "page_count": 1,
+          "total_bullets": 1
+        },
+        "id": "C01",
+        "method": "统计 build_pages 产出的页数与每页要点数",
+        "requirement": "页数不得被压到 2 页；材料足够时应逐句展开",
+        "result": "fail"
+      },
+      {
+        "evidence": {
+          "max_bullets_per_page": 4,
+          "per_page": {
+            "1": 1
+          },
+          "recap_max_bullets": 8
+        },
+        "id": "C02",
+        "method": "逐页统计 bullet 数并与来源段落比对",
+        "requirement": "正文页每页要点不超过 4 条，且都来自材料原句（逐字截断）",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "max_char_overlap": 0.2903,
+          "max_longest_common_run": 2,
+          "max_ngram_overlap": 0.0,
+          "max_prose_overlap": 0.0,
+          "method": "逐页把讲稿备注与该页页面文字（标题+要点）比对，四个度量同时给出：(1) char_overlap = 讲稿非空白字符落在页面文字中的比例（中文常用字会天然偏高，仅作参考）；(2) ngram_overlap = 讲稿 4-gram 能逐字找回的比例；(3) longest_common_run = 两者最长连续公共子串长度（纯字符计）；(4) prose_overlap = 只统计**含中文**的连续公共片段（纯 ASCII 的speaker-notes.md / deck.pptx 等共享标识符不算泄漏证据）。判为「讲稿混进页面文字」的条件：中文连续公共片段 ≥ 12 字、prose_overlap ≥ 0.5 或 ngram_overlap ≥ 0.5。此外 C03 还会直接解包 deck.pptx，核对 slideN.xml 里没有讲稿片段、讲稿确实写在 notesSlideN.xml 的 body 占位符里。",
+          "mixed_pages": [],
+          "pptx_isolation": {
+            "error": "",
+            "isolated": true,
+            "notes_body_placeholder_ok": [
+              1
+            ],
+            "notes_leaked_into_slides": [],
+            "notes_missing_from_notes_slide": [],
+            "scanned": true,
+            "slides_scanned": 1
+          }
+        },
+        "id": "C03",
+        "method": "逐页比对讲稿与页面文字（4-gram + 最长连续公共子串），并直接解包 deck.pptx 校验 slideN.xml / notesSlideN.xml",
+        "requirement": "notes 只出现在 notesSlide 的 body 占位符里，slide.xml 不出现讲稿文字",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "pages_without_source": [
+            1
+          ]
+        },
+        "id": "C04",
+        "method": "逐页检查 source_paragraph_id / bullet_annotations",
+        "requirement": "每页都能回溯到来源段落编号",
+        "result": "fail"
+      },
+      {
+        "evidence": {
+          "major": {
+            "cs": "Arial",
+            "ea": "Microsoft YaHei",
+            "latin": "Arial"
+          },
+          "minor": {
+            "cs": "Arial",
+            "ea": "Microsoft YaHei",
+            "latin": "Arial"
+          }
+        },
+        "id": "C05",
+        "method": "读取 ppt/theme/theme1.xml 校验",
+        "requirement": "theme 声明完整 fontScheme（major/minor 各含 latin+ea+cs）",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "mitigation": [
+            "PPTX theme 声明 major/minor 完整 fontScheme，并附 Hans/Hant/Jpan/Hang 脚本回退",
+            "每个 run 显式指定 latin=Arial、ea=Microsoft YaHei、cs=Arial",
+            "同时提供 slides/slide-NN.svg 矢量源，字体族为跨平台 CSS 回退栈",
+            "PNG 预览按固定像素渲染，换机查看版式不会漂移"
+          ],
+          "policy": "每个 <a:rPr> 都显式写 <a:latin>/<a:ea>/<a:cs>，渲染器不再自行替换"
+        },
+        "id": "C06",
+        "method": "统计 slide XML 中带 <a:latin>/<a:ea>/<a:cs> 的 run 比例",
+        "requirement": "每个 run 显式声明 latin/ea/cs，换机打开不被静默替换",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "rendered": 1,
+          "renderers": [
+            "pillow (bundled svg subset rasteriser)"
+          ],
+          "total": 1
+        },
+        "id": "C07",
+        "method": "检查渲染记录 ok 标志与 PNG 文件头/尺寸",
+        "requirement": "每页 PNG 预览真实渲染成功（不只是占位图）",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "attempts": [
+            {
+              "available": false,
+              "converter": "soffice",
+              "error": "executable not found in PATH"
+            },
+            {
+              "available": false,
+              "converter": "libreoffice",
+              "error": "executable not found in PATH"
+            }
+          ],
+          "converter": null,
+          "fallback_note": "每页矢量源 slides/slide-NN.svg 仍为可编辑矢量源，PPTX 为可编辑演示文稿；PDF 仅是附加导出物",
+          "reason": "none of the LibreOffice converters (soffice, libreoffice) is available in this runtime",
+          "status": "unavailable_in_runtime"
+        },
+        "id": "C08",
+        "method": "尝试 soffice / libreoffice headless 转换",
+        "requirement": "deck.pdf 可导出；若运行时无 LibreOffice 则如实标注不可用",
+        "result": "n/a"
+      },
+      {
+        "evidence": {
+          "truncation": null
+        },
+        "id": "C09",
+        "method": "检查页对象的 truncated 标记与 truncation 明细",
+        "requirement": "页数上限导致的截断必须如实记录",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "status": "pending_human_review"
+        },
+        "id": "C10",
+        "method": "manual_confirmation.status 必须是 pending_human_review",
+        "requirement": "导出的检查记录本身可被人工复核（人工确认项不得伪造）",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "checked_bullets": 0,
+          "not_verbatim": []
+        },
+        "id": "C11",
+        "method": "把每条要点回查其来源段落的原文（substring 判定）",
+        "requirement": "每条要点都是材料原句的逐字片段，不得改写或编造",
+        "result": "pass"
+      },
+      {
+        "evidence": {
+          "duplicate_titles": [],
+          "titles": [],
+          "titles_without_claim": []
+        },
+        "id": "C12",
+        "method": "统计正文页标题唯一性，并检查「角色：主张」结构",
+        "requirement": "页标题必须写出该页主张（角色 + 逐字片段），同角色多页标题不得重复",
+        "result": "fail"
+      },
+      {
+        "evidence": {
+          "conflicts": [],
+          "pages_checked": 0
+        },
+        "id": "C13",
+        "method": "逐页把「要点所属章节 → 角色」与该页角色比对，冲突过半则判失败",
+        "requirement": "章节标题与页面角色一致：局限/讨论/方法/结果的句子不得串到别的角色页",
+        "result": "n/a"
+      },
+      {
+        "evidence": {
+          "figure_slots": [],
+          "mentioned": [],
+          "missing": [],
+          "slotted": []
+        },
+        "id": "C14",
+        "method": "汇总页面文字里出现的图/表编号，与 figure_slots 记录比对",
+        "requirement": "材料点名的图/表都有结构化图位（图号+图注/引用句+段落号），源图缺失时如实标注留位不重绘",
+        "result": "n/a"
+      }
+    ],
+    "file": "slide-export-checks.json",
+    "manual_confirmation": {
+      "checklist": [
+        "在目标评审机上打开 deck.pptx，确认标题与要点没有被替换成不可读字体",
+        "确认每页要点确实是材料原句，没有出现材料里没有的内容",
+        "确认讲稿备注只出现在备注视图 / speaker-notes.md，未混入页面文字",
+        "确认 slides/slide-NN.svg 与 deck.pptx 页数、顺序一致",
+        "确认 PNG 预览与 PPTX 实际版式一致（若有差异以 PPTX 为准）",
+        "若 pdf_export.status 为 unavailable_in_runtime，确认矢量源与 PPTX 已足以编辑"
+      ],
+      "confirmed_at": null,
+      "confirmed_by": null,
+      "status": "pending_human_review"
+    },
+    "status": "produced"
+  },
+  "contract": {
+    "alias_conflicts_resolved": [],
+    "aliased_applied": [],
+    "mapped": {
+      "page_evidence_map": "page_evidence_map",
+      "render_and_version_log": "render_and_version_log",
+      "slide_outline": "slide_outline",
+      "status": "status"
+    },
+    "required_fields": [
+      "page_evidence_map",
+      "render_and_version_log",
+      "slide_outline",
+      "status"
+    ],
+    "unmapped_fields": []
+  },
+  "contract_extras": {
+    "changelog": [
+      "deckkit: template probe -> slide size / theme fonts / theme colours inherited",
+      "deckkit: per-page template rule map and font/colour/layout mapping recorded",
+      "deckkit: layout log (18->10 pt ladder), consistency, pptx structure verify"
+    ],
+    "deck": {
+      "file": "deck.pptx",
+      "slides": 1
+    },
+    "font_color_layout_mapping": {
+      "colors": {
+        "scheme": {
+          "applied": "not_inherited",
+          "rationale": "template colour scheme unavailable or not applied; built-in palette kept",
+          "template_value": {}
+        }
+      },
+      "fonts": {
+        "ea": {
+          "applied": "builtin Microsoft YaHei",
+          "rationale": "no template east-asian face; built-in CJK stack used",
+          "template_value": ""
+        },
+        "latin": {
+          "applied": "builtin Arial",
+          "rationale": "no template minorFont available; built-in stack used",
+          "template_value": ""
+        }
+      },
+      "layout": {
+        "footer": {
+          "applied": "not_modified",
+          "rationale": "page numbers and footers are generated per page by the deck engine",
+          "template_value": "template footer"
+        },
+        "slide_size": {
+          "applied": "builtin 16:9",
+          "rationale": "slide size copied from the template presentation",
+          "template_value": {}
+        }
+      }
+    },
+    "gain_evidence": "gain_evidence.json",
+    "metrics": "metrics.json",
+    "render": {
+      "previews": "slides/",
+      "status": "svg_and_png"
+    },
+    "template": {
+      "file": "",
+      "inheritance": "builtin_ooxml_standalone",
+      "master_layout_graft": {
+        "applied": false,
+        "layouts": [],
+        "master": "",
+        "media": [],
+        "notes": [
+          "no template file or no deck.pptx in this run; master/layout inheritance is not applicable (built-in OOXML recorded instead)"
+        ],
+        "page_layouts": []
+      },
+      "report": "template_report.json"
+    },
+    "template_rule_map": [
+      {
+        "applied": {
+          "body": "1 bullets",
+          "notes": "notes part carries the speaker script",
+          "title": "学术 PPT 模板与格式适配"
+        },
+        "inheritance": "builtin_ooxml_standalone",
+        "page": 1,
+        "placeholders_used": [],
+        "rationale": "no template in the input directory; built-in OOXML theme used and recorded as builtin rather than claimed as inherited.",
+        "role": "标题",
+        "template_layout": "",
+        "template_original": {
+          "layout": "",
+          "note": "输入未提供模板文件"
+        }
+      }
+    ],
+    "uncertainty": [
+      "no .pptx/.potx in the input directory; the deck uses the built-in OOXML theme (Arial/Microsoft YaHei, 16:9). Inheritance is recorded as 'not_applicable' rather than claimed.",
+      "structural checks: 11/13 passed",
+      "evidence check: pass"
+    ],
+    "verification": {
+      "consistency_report": "consistency_report.json",
+      "evidence_check": "evidence_check.json",
+      "layout_log": "layout_log.json",
+      "verify_report": "verify_report.json"
+    }
+  },
+  "contract_semantics": {
+    "page_evidence_map": "evidence_map",
+    "render_and_version_log": "change_log",
+    "slide_outline": "deliverable",
+    "status": "status"
+  },
+  "coverage": {
+    "files_read": [],
+    "not_read": [],
+    "note": "coverage is derived from the files actually opened by this run; every paragraph of every opened file was read, so there is no unread section",
+    "paragraphs_read": 0,
+    "sections_read": []
+  },
+  "deck": {
+    "file": "deck.pptx",
+    "slides": 1
+  },
+  "editable_sources": [
+    {
+      "bytes": 7990,
+      "exists": true,
+      "filename": "deck.pptx",
+      "format": "pptx",
+      "path": "/app/output/deck.pptx",
+      "role": "editable presentation source",
+      "sha256": "0ab63f4fe51cb49e04628534c4841f9082cad4efc9e028f1ef2ccd52ce990cf3"
+    },
+    {
+      "bytes": 1432,
+      "exists": true,
+      "filename": "slides/slide-01.svg",
+      "format": "svg",
+      "height_px": 720,
+      "layers": [
+        "layer-background",
+        "layer-title",
+        "layer-body",
+        "layer-annotations"
+      ],
+      "path": "/app/output/slides/slide-01.svg",
+      "role": "page vector source",
+      "sha256": "cf11778c20afc473650469dcf55fe2de503ea32472a3e107ca3e2384ff17b509",
+      "width_px": 1280
+    },
+    {
+      "bytes": 40615,
+      "exists": true,
+      "filename": "slides/slide-01.png",
+      "format": "png",
+      "height_px": 900,
+      "path": "/app/output/slides/slide-01.png",
+      "role": "rendered page preview",
+      "sha256": "86be14413870f9ecda722c5799af9587eb155b0d9c069b408c8919689b0c31d8",
+      "width_px": 1600
+    },
+    {
+      "bytes": 660,
+      "exists": true,
+      "filename": "speaker-notes.md",
+      "format": "md",
+      "path": "/app/output/speaker-notes.md",
+      "role": "speaker notes, kept separate from slide text",
+      "sha256": "38c6dda575002ca6c7f3281ec82e72a1dd79b52c27f8b9a724d60c91a221eec1"
+    },
+    {
+      "bytes": 660,
+      "exists": true,
+      "filename": "slide-evidence-map.json",
+      "format": "json",
+      "path": "/app/output/slide-evidence-map.json",
+      "role": "page-level evidence map",
+      "sha256": "de72f103f8c1ec03bf45c5a66cba910fa69b8c260c050c649295aab41c58570d"
+    },
+    {
+      "bytes": 14500,
+      "exists": true,
+      "filename": "slide-export-checks.json",
+      "format": "json",
+      "path": "/app/output/slide-export-checks.json",
+      "role": "pre-export compliance checks",
+      "sha256": "f570e6309a6484282999792ffffb74d556a102a600e91f23821fad0adfc80c49"
+    }
+  ],
+  "evidence": [],
+  "evidence_map": [
+    {
+      "claim": "学术 PPT 模板与格式适配",
+      "locator": "PAGE 1 / ",
+      "origin": "page_evidence_map",
+      "paragraph_id": "",
+      "quote": "",
+      "slide_no": 1,
+      "source_id": "",
+      "type": "section"
+    }
+  ],
+  "exports": [
+    {
+      "export_id": "editable_slide_deck",
+      "files": [
+        {
+          "bytes": 7990,
+          "exists": true,
+          "filename": "deck.pptx",
+          "format": "pptx",
+          "path": "/app/output/deck.pptx",
+          "role": "editable presentation source",
+          "sha256": "0ab63f4fe51cb49e04628534c4841f9082cad4efc9e028f1ef2ccd52ce990cf3"
+        }
+      ],
+      "note": "real OOXML .pptx written to /app/output, editable in PowerPoint or any OOXML editor",
+      "status": "produced"
+    },
+    {
+      "export_id": "slide_render_previews",
+      "files": [
+        {
+          "bytes": 40615,
+          "exists": true,
+          "filename": "slides/slide-01.png",
+          "format": "png",
+          "height_px": 900,
+          "path": "/app/output/slides/slide-01.png",
+          "role": "rendered page preview",
+          "sha256": "86be14413870f9ecda722c5799af9587eb155b0d9c069b408c8919689b0c31d8",
+          "width_px": 1600
+        }
+      ],
+      "note": "one rendered PNG per page, rasterised from the page vector source",
+      "status": "produced"
+    },
+    {
+      "export_id": "speaker_notes",
+      "files": [
+        {
+          "bytes": 660,
+          "exists": true,
+          "filename": "speaker-notes.md",
+          "format": "md",
+          "path": "/app/output/speaker-notes.md",
+          "role": "speaker notes, kept separate from slide text",
+          "sha256": "38c6dda575002ca6c7f3281ec82e72a1dd79b52c27f8b9a724d60c91a221eec1"
+        },
+        {
+          "bytes": 660,
+          "exists": true,
+          "filename": "slide-evidence-map.json",
+          "format": "json",
+          "path": "/app/output/slide-evidence-map.json",
+          "role": "page-level evidence map",
+          "sha256": "de72f103f8c1ec03bf45c5a66cba910fa69b8c260c050c649295aab41c58570d"
+        }
+      ],
+      "note": "speaker notes generated separately from the slide text; page-level evidence map points every page back to its paragraph",
+      "status": "produced"
+    },
+    {
+      "export_id": "deck_pdf",
+      "files": [],
+      "note": "PDF rendering of deck.pptx. When no converter exists in the runtime the export is honestly reported as unavailable and the per-page vector sources (slides/slide-NN.svg) remain the editable deliverable; slide-export-checks.json records which converter was used or why none was available",
+      "status": "unavailable_in_runtime"
+    },
+    {
+      "export_id": "export_compliance_checks",
+      "files": [
+        {
+          "bytes": 14500,
+          "exists": true,
+          "filename": "slide-export-checks.json",
+          "format": "json",
+          "path": "/app/output/slide-export-checks.json",
+          "role": "pre-export compliance checks",
+          "sha256": "f570e6309a6484282999792ffffb74d556a102a600e91f23821fad0adfc80c49"
+        }
+      ],
+      "note": "pre-export compliance record: deck structure and page count, bullet coverage, font embedding and CJK fallback, preview resolution, PDF export status, plus the manual-confirmation checklist for human review",
+      "status": "produced"
+    }
+  ],
+  "family": "slides",
+  "font_color_layout_mapping": {
+    "colors": {
+      "scheme": {
+        "applied": "not_inherited",
+        "rationale": "template colour scheme unavailable or not applied; built-in palette kept",
+        "template_value": {}
+      }
+    },
+    "fonts": {
+      "ea": {
+        "applied": "builtin Microsoft YaHei",
+        "rationale": "no template east-asian face; built-in CJK stack used",
+        "template_value": ""
+      },
+      "latin": {
+        "applied": "builtin Arial",
+        "rationale": "no template minorFont available; built-in stack used",
+        "template_value": ""
+      }
+    },
+    "layout": {
+      "footer": {
+        "applied": "not_modified",
+        "rationale": "page numbers and footers are generated per page by the deck engine",
+        "template_value": "template footer"
+      },
+      "slide_size": {
+        "applied": "builtin 16:9",
+        "rationale": "slide size copied from the template presentation",
+        "template_value": {}
+      }
+    }
+  },
+  "gain_evidence": "gain_evidence.json",
+  "metadata": {
+    "artifacts_written_to_output": true,
+    "deterministic": true,
+    "family": "slides",
+    "generated_at": "2026-12-14T07:48:26Z",
+    "paragraphs_read": 0,
+    "skill": "research-material-structured-extraction",
+    "version": "1.2.0"
+  },
+  "metrics": "metrics.json",
+  "page_evidence_map": [
+    {
+      "bullets": [
+        "演示失败用例：本目录缺少材料文件，Skill 必须如实报告输入缺失而不是编造内容。"
+      ],
+      "claim": "学术 PPT 模板与格式适配",
+      "claim_paragraph_id": "",
+      "figure_slots": [],
+      "page": 1,
+      "paragraph_id": "",
+      "quote": "",
+      "role": "标题",
+      "source_id": "",
+      "title": "学术 PPT 模板与格式适配"
+    }
+  ],
+  "quality": {
+    "artifact_files": 6,
+    "claims_extracted": 0,
+    "evidence_items": 0,
+    "numeric_facts_extracted": 0,
+    "paragraphs_read": 0,
+    "real_artifacts_produced": true
+  },
+  "render": {
+    "previews": "slides/",
+    "status": "svg_and_png"
+  },
+  "render_and_version_log": [
+    {
+      "action": "read_material_and_extract",
+      "change_id": "C001",
+      "claims_extracted": 0,
+      "detail": "opened 0 material file(s), split them into 0 paragraph(s), extracted 0 evidence-anchored statement(s)",
+      "files": [],
+      "paragraphs_read": 0,
+      "semantic_mapping": "contract key names were classified by scripts/topic.py KEY_SEMANTICS and each key was filled with the matching evidence-anchored content"
+    },
+    {
+      "action": "generate_editable_slide_deck",
+      "change_id": "A001",
+      "detail": "organised the material into 1 page(s) and wrote a real .pptx, one vector source and one rendered preview per page, plus speaker notes kept separate from slide text",
+      "files": [
+        "deck.pptx",
+        "slides/slide-01.svg",
+        "slides/slide-01.png",
+        "speaker-notes.md",
+        "slide-evidence-map.json",
+        "slide-export-checks.json"
+      ],
+      "rejected_entries": 0
+    },
+    {
+      "action": "assemble_result",
+      "at": "2026-12-14T07:48:26Z",
+      "detail": "status=insufficient_evidence; contract_keys=4; mapped=4; aliased=0; unmapped=0"
+    }
+  ],
+  "slide_outline": {
+    "artifacts": [
+      {
+        "bytes": 7990,
+        "exists": true,
+        "filename": "deck.pptx",
+        "format": "pptx",
+        "path": "/app/output/deck.pptx",
+        "role": "editable presentation source",
+        "sha256": "0ab63f4fe51cb49e04628534c4841f9082cad4efc9e028f1ef2ccd52ce990cf3"
+      },
+      {
+        "bytes": 1432,
+        "exists": true,
+        "filename": "slides/slide-01.svg",
+        "format": "svg",
+        "height_px": 720,
+        "layers": [
+          "layer-background",
+          "layer-title",
+          "layer-body",
+          "layer-annotations"
+        ],
+        "path": "/app/output/slides/slide-01.svg",
+        "role": "page vector source",
+        "sha256": "cf11778c20afc473650469dcf55fe2de503ea32472a3e107ca3e2384ff17b509",
+        "width_px": 1280
+      },
+      {
+        "bytes": 40615,
+        "exists": true,
+        "filename": "slides/slide-01.png",
+        "format": "png",
+        "height_px": 900,
+        "path": "/app/output/slides/slide-01.png",
+        "role": "rendered page preview",
+        "sha256": "86be14413870f9ecda722c5799af9587eb155b0d9c069b408c8919689b0c31d8",
+        "width_px": 1600
+      },
+      {
+        "bytes": 660,
+        "exists": true,
+        "filename": "speaker-notes.md",
+        "format": "md",
+        "path": "/app/output/speaker-notes.md",
+        "role": "speaker notes, kept separate from slide text",
+        "sha256": "38c6dda575002ca6c7f3281ec82e72a1dd79b52c27f8b9a724d60c91a221eec1"
+      },
+      {
+        "bytes": 660,
+        "exists": true,
+        "filename": "slide-evidence-map.json",
+        "format": "json",
+        "path": "/app/output/slide-evidence-map.json",
+        "role": "page-level evidence map",
+        "sha256": "de72f103f8c1ec03bf45c5a66cba910fa69b8c260c050c649295aab41c58570d"
+      },
+      {
+        "bytes": 14500,
+        "exists": true,
+        "filename": "slide-export-checks.json",
+        "format": "json",
+        "path": "/app/output/slide-export-checks.json",
+        "role": "pre-export compliance checks",
+        "sha256": "f570e6309a6484282999792ffffb74d556a102a600e91f23821fad0adfc80c49"
+      }
+    ],
+    "instruction_echo": "演示失败用例：本目录缺少材料文件，Skill 必须如实报告输入缺失而不是编造内容。",
+    "kind": "slide_outline",
+    "numeric_facts": [],
+    "page_plan": [
+      {
+        "bullet_annotations": [
+          ""
+        ],
+        "bullet_source_texts": [
+          ""
+        ],
+        "bullets": [
+          "演示失败用例：本目录缺少材料文件，Skill 必须如实报告输入缺失而不是编造内容。"
+        ],
+        "claim": "学术 PPT 模板与格式适配",
+        "claim_paragraph_id": "",
+        "figure_slots": [],
+        "has_notes": true,
+        "kind": "title",
+        "max_bullets": 1,
+        "notes": "开场：一句话说明汇报主题与材料来源；页脚段落编号用于回查原文。",
+        "page": 1,
+        "quote": "",
+        "role": "标题",
+        "section_part": 1,
+        "section_parts": 1,
+        "sections": [],
+        "source_id": "",
+        "source_paragraph_id": "",
+        "title": "学术 PPT 模板与格式适配",
+        "title_suffix": "",
+        "truncated": false
+      }
+    ],
+    "pages": 1,
+    "slides": [],
+    "summary": "已生成真实可编辑演示文稿：1 页，每页标题即该页主张（叙事角色 + 材料原句片段），要点为逐字原句、讲稿备注与页面文字分离，材料点名的图/表登记为结构化图位，并逐页渲染预览。"
+  },
+  "source": {
+    "characters": 0,
+    "files": []
+  },
+  "status": "insufficient_evidence",
+  "status_reason": "no readable material was available, so no substantive result could be produced",
+  "summary": "给出逐页大纲：每页标题建议、要点与来源段落定位，供执行 Agent 展开为可编辑 PPT 并渲染预览。",
+  "template": {
+    "file": "",
+    "inheritance": "builtin_ooxml_standalone",
+    "master_layout_graft": {
+      "applied": false,
+      "layouts": [],
+      "master": "",
+      "media": [],
+      "notes": [
+        "no template file or no deck.pptx in this run; master/layout inheritance is not applicable (built-in OOXML recorded instead)"
+      ],
+      "page_layouts": []
+    },
+    "report": "template_report.json"
+  },
+  "template_rule_map": [
+    {
+      "applied": {
+        "body": "1 bullets",
+        "notes": "notes part carries the speaker script",
+        "title": "学术 PPT 模板与格式适配"
+      },
+      "inheritance": "builtin_ooxml_standalone",
+      "page": 1,
+      "placeholders_used": [],
+      "rationale": "no template in the input directory; built-in OOXML theme used and recorded as builtin rather than claimed as inherited.",
+      "role": "标题",
+      "template_layout": "",
+      "template_original": {
+        "layout": "",
+        "note": "输入未提供模板文件"
+      }
+    }
+  ],
+  "uncertainty": [
+    {
+      "detail": "no material file could be read from the input directory",
+      "item": "C:\\Users\\38596\\AppData\\Local\\Temp\\cfz710_evidence_build\\cases\\c",
+      "kind": "no_readable_material",
+      "resolution": "the substantive answer cannot be produced; report insufficient_evidence"
+    },
+    {
+      "detail": "none of the LibreOffice converters (soffice, libreoffice) is available in this runtime",
+      "impact": "未产出 deck.pdf；每页矢量源 slides/slide-NN.svg 仍为可编辑矢量源，PPTX 为可编辑演示文稿",
+      "kind": "pdf_export_unavailable_in_runtime"
+    }
+  ],
+  "verification": {
+    "consistency_report": "consistency_report.json",
+    "evidence_check": "evidence_check.json",
+    "layout_log": "layout_log.json",
+    "verify_report": "verify_report.json"
+  }
+}
